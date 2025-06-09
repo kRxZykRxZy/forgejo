@@ -112,6 +112,8 @@ var migrations = []*Migration{
 	// v35 -> v36
 	NewMigration("Fix wiki unit default permission", FixWikiUnitDefaultPermission),
 	NewMigration("Add `branch_filter` to `push_mirror` table", AddPushMirrorBranchFilter),
+	// v37 -> v38
+	NewMigration("Add is_code_indexer_enabled to repository", AddIsCodeIndexerEnabledToRepository),
 }
 
 // GetCurrentDBVersion returns the current Forgejo database version.
