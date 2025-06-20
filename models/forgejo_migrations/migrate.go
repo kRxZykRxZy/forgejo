@@ -160,6 +160,8 @@ func EnsureUpToDate(x *xorm.Engine) error {
 
 // Migrate Forgejo database to current version.
 func Migrate(x *xorm.Engine) error {
+	setting.LoadSettings()
+
 	// Set a new clean the default mapper to GonicMapper as that is the default for .
 	x.SetMapper(names.GonicMapper{})
 	if err := x.Sync(new(ForgejoVersion)); err != nil {
