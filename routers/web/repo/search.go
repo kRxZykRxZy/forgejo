@@ -85,8 +85,8 @@ func Search(ctx *context.Context) {
 	ctx.Data["CodeSearchPath"] = path
 	ctx.Data["CodeSearchMode"] = mode.String()
 	ctx.Data["PageIsViewCode"] = true
-	ctx.Data["CodeIndexerDisabled"] = !setting.Indexer.RepoIndexerEnabled
-	if setting.Indexer.RepoIndexerEnabled {
+	ctx.Data["CodeIndexerDisabled"] = !(ctx.Repo.Repository.IsCodeIndexerEnabled && setting.Indexer.RepoIndexerEnabled)
+	if ctx.Repo.Repository.IsCodeIndexerEnabled && setting.Indexer.RepoIndexerEnabled {
 		ctx.Data["CodeSearchOptions"] = code_indexer.CodeSearchOptions
 	} else {
 		ctx.Data["CodeSearchOptions"] = git.GrepSearchOptions
@@ -105,7 +105,7 @@ func Search(ctx *context.Context) {
 	var total int
 	var searchResults []*code_indexer.Result
 	var searchResultLanguages []*code_indexer.SearchResultLanguages
-	if setting.Indexer.RepoIndexerEnabled {
+	if ctx.Repo.Repository.IsCodeIndexerEnabled && setting.Indexer.RepoIndexerEnabled {
 		var err error
 		total, searchResults, searchResultLanguages, err = code_indexer.PerformSearch(ctx, &code_indexer.SearchOptions{
 			RepoIDs:  []int64{ctx.Repo.Repository.ID},
