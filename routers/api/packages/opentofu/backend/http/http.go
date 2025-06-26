@@ -36,10 +36,6 @@ func apiError(ctx *context.Context, status int, obj any) {
 	})
 }
 
-func GetLockId(ctx *context.Context) (string, error) {
-	panic("Not yet implemented")
-}
-
 // GetState returns the latest version of the state file if any.
 func GetState(ctx *context.Context) {
 	// Get the package name from the request.
@@ -219,14 +215,48 @@ func UpdateState(ctx *context.Context) {
 	})
 }
 
+// DeleteState deletes all versions of the package/state file.
+func DeleteState(ctx *context.Context) {
+	// Get the package name from the request.
+	packageName := ctx.Params("packagename")
+	log.Debug("Processing OpenTofu/Terraform HTTP backend package deletion request: %s", packageName)
+
+	// Get all versions of the package/state file.
+	pvs, err := packages_model.GetVersionsByPackageName(ctx, ctx.Package.Owner.ID, packages_model.TypeOpenTofuState, packageName)
+	if err != nil {
+		apiError(ctx, http.StatusInternalServerError, fmt.Errorf("Failed to get all versions of the state file: %w", err))
+		return
+	}
+
+	// If no package versions were found.
+	if len(pvs) == 0 {
+		ctx.JSON(http.StatusNoContent, map[string]string{
+			"message": "No package versions found.",
+			"package": packageName,
+		})
+	}
+
+	for _, pv := range pvs {
+		if err := packages_service.RemovePackageVersion(ctx, ctx.Doer, pv); err != nil {
+			apiError(ctx, http.StatusInternalServerError, fmt.Errorf("Failed to delete a state file version: %w", err))
+			return
+		}
+	}
+
+	ctx.JSON(http.StatusOK, map[string]string{
+		"message": "All state file versions have been deleted.",
+		"package": packageName,
+	})
+}
+
+func getLockId(ctx *context.Context) (string, error) {
+	panic("Not yet implemented")
+}
+
 func LockState(ctx *context.Context) {
 	panic("Not yet implemented")
 }
 
 func UnlockState(ctx *context.Context) {
-	panic("Not yet implemented")
-}
-
-func DeleteState(ctx *context.Context) {
 	panic("Not yet implemented")
 }

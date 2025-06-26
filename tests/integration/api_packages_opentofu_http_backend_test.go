@@ -192,4 +192,38 @@ func TestPackageOpenTofuHttpBackend(t *testing.T) {
 			assert.Equal(t, unencryptedVersion4StateFile, string(bodyBytes))
 		})
 	})
+
+	t.Run("Delete", func(t *testing.T) {
+		// Sends a state deletion request without being authenticated.
+		t.Run("UnauthenticatedDeletionRequest", func(t *testing.T) {
+			defer tests.PrintCurrentTest(t)()
+
+			req := NewRequest(t, "DELETE", rootUrl+"/unauthenticated")
+			MakeRequest(t, req, http.StatusUnauthorized)
+		})
+
+		// Sends a deletion request for a non-existing package.
+		t.Run("NoStateFile", func(t *testing.T) {
+			defer tests.PrintCurrentTest(t)()
+
+			req := NewRequest(t, "DELETE", rootUrl+"/non-existing").AddBasicAuth(user.Name)
+			MakeRequest(t, req, http.StatusNoContent)
+		})
+
+		// Sends a deletion request to delete all versions of the previously uploaded
+		// 'v4-encrypted' package.
+		t.Run("DeleteEncryptedVersion4Package", func(t *testing.T) {
+			defer tests.PrintCurrentTest(t)()
+
+			packageName := "v4-encrypted"
+
+			req := NewRequest(t, "DELETE", rootUrl+"/"+packageName).AddBasicAuth(user.Name)
+			resp := MakeRequest(t, req, http.StatusOK)
+			assert.Contains(t, resp.Header().Get("Content-Type"), "application/json")
+
+			pvs, err := packages.GetVersionsByPackageName(db.DefaultContext, user.ID, packages.TypeOpenTofuState, packageName)
+			require.NoError(t, err)
+			assert.Len(t, pvs, 0)
+		})
+	})
 }
