@@ -27,6 +27,8 @@ const (
 	ErrUsername = "UsernameError"
 	// ErrInvalidGroupTeamMap is returned when a group team mapping is invalid
 	ErrInvalidGroupTeamMap = "InvalidGroupTeamMap"
+	// ErrInvalidQuotaGroupMap is returned when a quota group mapping is invalid
+	ErrInvalidQuotaGroupMap = "InvalidQuotaGroupMap"
 	// ErrEmail is returned when an email address is invalid
 	ErrEmail = "Email"
 )
@@ -226,7 +228,7 @@ func addValidQuotaGroupMapRule() {
 		IsValid: func(errs binding.Errors, name string, val any) (bool, binding.Errors) {
 			_, err := auth.UnmarshalQuotaGroupMapping(fmt.Sprintf("%v", val))
 			if err != nil {
-				errs.Add([]string{name}, ErrInvalidGroupTeamMap, err.Error())
+				errs.Add([]string{name}, ErrInvalidQuotaGroupMap, err.Error())
 				return false, errs
 			}
 
