@@ -176,6 +176,9 @@ func parseOAuth2Config(_ context.Context, c *cli.Command) *oauth2.Source {
 		RestrictedGroup:               c.String("restricted-group"),
 		GroupTeamMap:                  c.String("group-team-map"),
 		GroupTeamMapRemoval:           c.Bool("group-team-map-removal"),
+		QuotaGroupClaimName:           c.String("quota-group-claim-name"),
+		QuotaGroupMap:                 c.String("quota-group-map"),
+		QuotaGroupMapRemoval:          c.Bool("quota-group-map-removal"),
 	}
 }
 
@@ -275,6 +278,15 @@ func (a *authService) updateOauth(ctx context.Context, c *cli.Command) error {
 	}
 	if c.IsSet("group-team-map-removal") {
 		oAuth2Config.GroupTeamMapRemoval = c.Bool("group-team-map-removal")
+	}
+	if c.IsSet("quota-group-claim-name") {
+		oAuth2Config.QuotaGroupClaimName = c.String("quota-group-claim-name")
+	}
+	if c.IsSet("quota-group-map") {
+		oAuth2Config.QuotaGroupMap = c.String("quota-group-map")
+	}
+	if c.IsSet("quota-group-map-removal") {
+		oAuth2Config.QuotaGroupMapRemoval = c.Bool("quota-group-map-removal")
 	}
 
 	// update custom URL mapping

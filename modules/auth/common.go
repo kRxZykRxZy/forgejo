@@ -20,3 +20,16 @@ func UnmarshalGroupTeamMapping(raw string) (map[string]map[string][]string, erro
 	}
 	return groupTeamMapping, nil
 }
+
+func UnmarshalQuotaGroupMapping(raw string) (map[string]map[string]struct{}, error) {
+	quotaGroupMapping := make(map[string]map[string]struct{})
+	if raw == "" {
+		return quotaGroupMapping, nil
+	}
+	err := json.Unmarshal([]byte(raw), &quotaGroupMapping)
+	if err != nil {
+		log.Error("Failed to unmarshal group quota group mapping: %v", err)
+		return nil, err
+	}
+	return quotaGroupMapping, nil
+}
