@@ -24,11 +24,7 @@ func SyncGroupsToQuotaGroupsCached(ctx context.Context, user *user_model.User, s
 		}
 	}
 
-	if err := syncGroupsToQuotaGroupsCached(ctx, user, qgroupsToAdd, syncAdd, qgroupCache); err != nil {
-		return err
-	}
-
-	return nil
+	return syncGroupsToQuotaGroupsCached(ctx, user, qgroupsToAdd, syncAdd, qgroupCache)
 }
 
 func resolveMappedQuotaGroups(sourceUserGroups container.Set[string], sourceGroupQuotaGroupMapping map[string]map[string]struct{}) (map[string]struct{}, map[string]struct{}) {
