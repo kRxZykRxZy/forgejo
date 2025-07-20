@@ -383,11 +383,11 @@
 						<input id="oauth2_quota_group_claim_name" name="oauth2_quota_group_claim_name" value="{{$cfg.QuotaGroupClaimName}}">
 					</div>
 					<div class="field">
-						<label>{{ctx.Locale.Tr "admin.auths.oauth2_map_quota_group"}}</label>
+						<label>{{ctx.Locale.Tr "admin.auths.oauth2_quota_group_map"}}</label>
 						<textarea name="oauth2_quota_group_map" rows="5" placeholder='{"Developer": {"MyQuotaGroup": {}}}'>{{$cfg.QuotaGroupMap}}</textarea>
 					</div>
 					<div class="ui checkbox">
-						<label>{{ctx.Locale.Tr "admin.auths.oauth2_map_quota_group_removal"}}</label>
+						<label>{{ctx.Locale.Tr "admin.auths.oauth2_quota_group_map_removal"}}</label>
 						<input name="oauth2_quota_group_map_removal" type="checkbox" {{if $cfg.QuotaGroupMapRemoval}}checked{{end}}>
 					</div>
 				{{end}}
