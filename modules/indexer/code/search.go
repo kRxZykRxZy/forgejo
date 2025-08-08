@@ -273,7 +273,7 @@ func searchZoektResult(result *internal.SearchResult) (*Result, error) {
 				continue
 			}
 
-			var globalLineIdx = -1
+			globalLineIdx := -1
 			minDelta := math.MaxInt
 			for i, num := range result.LineNumbers {
 				if num != match.LineNumber {

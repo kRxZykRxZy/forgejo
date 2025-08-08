@@ -7,9 +7,10 @@ import (
 	"encoding/base64"
 	"testing"
 
+	"forgejo.org/modules/indexer/code/internal"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"forgejo.org/modules/indexer/code/internal"
 )
 
 func TestConvertResult(t *testing.T) {
@@ -20,9 +21,9 @@ func TestConvertResult(t *testing.T) {
 
 		files := []FileMatch{
 			{
-				FileName:   "main.py",
-				Version:    "commit123",
-				Language:   "Python",
+				FileName: "main.py",
+				Version:  "commit123",
+				Language: "Python",
 				LineMatches: []LineMatch{
 					{
 						Line:       line,
@@ -50,13 +51,13 @@ func TestConvertResult_PlainTextFallback(t *testing.T) {
 	t.Run("empty language", func(t *testing.T) {
 		files := []FileMatch{
 			{
-				FileName:   "README.txt",
-				Version:    "plainCommit",
+				FileName:    "README.txt",
+				Version:     "plainCommit",
 				LineMatches: []LineMatch{},
 			},
 		}
 		results := convertResult(files, "text")
-		require.Len(t, results, 0)
+		require.Empty(t, results)
 	})
 }
 

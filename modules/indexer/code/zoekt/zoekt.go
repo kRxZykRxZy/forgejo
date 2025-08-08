@@ -7,18 +7,18 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
-	"encoding/json"
-	"sort"
-	"strings"
 	"fmt"
 	"net/http"
+	"sort"
+	"strings"
 
-	"forgejo.org/modules/analyze"
 	repo_model "forgejo.org/models/repo"
-	"forgejo.org/modules/setting"
+	"forgejo.org/modules/analyze"
 	"forgejo.org/modules/indexer/code/internal"
 	indexer_internal "forgejo.org/modules/indexer/internal"
 	inner_zoekt "forgejo.org/modules/indexer/internal/zoekt"
+	"forgejo.org/modules/json"
+	"forgejo.org/modules/setting"
 
 	"github.com/go-enry/go-enry/v2"
 )
@@ -27,15 +27,15 @@ var _ internal.Indexer = &Indexer{}
 
 // Indexer implements Indexer interface
 type Indexer struct {
-	inner                    *inner_zoekt.Indexer
+	inner *inner_zoekt.Indexer
 	indexer_internal.Indexer
 }
 
 type LineMatch struct {
-	Line   string  `json:"Line"`
-	Before string  `json:"Before"`
-	After  string  `json:"After"`
-	LineNumber int `json:"LineNumber"`
+	Line       string `json:"Line"`
+	Before     string `json:"Before"`
+	After      string `json:"After"`
+	LineNumber int    `json:"LineNumber"`
 }
 
 type FileMatch struct {
@@ -46,7 +46,7 @@ type FileMatch struct {
 	LineMatches []LineMatch `json:"LineMatches"`
 }
 
-type ZoektResult struct {
+type Result struct {
 	Result struct {
 		MatchCount int         `json:"MatchCount"`
 		Files      []FileMatch `json:"Files"`
@@ -145,7 +145,7 @@ func convertResult(files []FileMatch, keyword string) []*internal.SearchResult {
 				startLineNum = 1
 			}
 
-			var matchLineOffset int = -1
+			matchLineOffset := -1
 			var matchLineText string
 
 			for i, l := range lines {
@@ -278,8 +278,8 @@ func (z *Indexer) Search(ctx context.Context, opts *internal.SearchOptions) (int
 	}
 
 	reqBody, err := json.Marshal(struct {
-		Q       string   `json:"Q"`
-		RepoIDs []int64  `json:"RepoIDs,omitempty"`
+		Q       string  `json:"Q"`
+		RepoIDs []int64 `json:"RepoIDs,omitempty"`
 		Opts    struct {
 			NumContextLines int `json:"NumContextLines"`
 		} `json:"Opts"`
@@ -302,7 +302,7 @@ func (z *Indexer) Search(ctx context.Context, opts *internal.SearchOptions) (int
 	}
 	defer resp.Body.Close()
 
-	var result ZoektResult
+	var result Result
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 		return 0, nil, nil, err
 	}
@@ -328,7 +328,7 @@ func (z *Indexer) Search(ctx context.Context, opts *internal.SearchOptions) (int
 
 	total := int64(len(hits))
 
-	skip, take := opts.Paginator.GetSkipTake()
+	skip, take := opts.GetSkipTake()
 	hits = paginateResults(hits, skip, take)
 
 	return total, hits, langStats, nil
