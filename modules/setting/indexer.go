@@ -28,6 +28,8 @@ var Indexer = struct {
 	RepoType             string
 	RepoPath             string
 	RepoConnStr          string
+	RepoWebURL           string
+	RepoIndexURL         string
 	RepoIndexerName      string
 	MaxIndexerFileSize   int64
 	IncludePatterns      []Glob
@@ -93,6 +95,8 @@ func loadIndexerFrom(rootCfg ConfigProvider) {
 		Indexer.RepoPath = filepath.ToSlash(filepath.Join(AppWorkPath, Indexer.RepoPath))
 	}
 	Indexer.RepoConnStr = sec.Key("REPO_INDEXER_CONN_STR").MustString("")
+	Indexer.RepoWebURL = sec.Key("REPO_WEB_URL").MustString("")
+	Indexer.RepoIndexURL = sec.Key("REPO_INDEX_URL").MustString("")
 	Indexer.RepoIndexerName = sec.Key("REPO_INDEXER_NAME").MustString("gitea_codes")
 
 	Indexer.IncludePatterns = IndexerGlobFromString(sec.Key("REPO_INDEXER_INCLUDE").MustString(""))
