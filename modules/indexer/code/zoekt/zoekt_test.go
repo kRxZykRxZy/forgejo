@@ -75,8 +75,12 @@ func TestExtractLanguageStats(t *testing.T) {
 		require.Len(t, stats, 3)
 		assert.Equal(t, "Go", stats[0].Language)
 		assert.Equal(t, 2, stats[0].Count)
-		assert.Equal(t, "Rust", stats[1].Language)
-		assert.Equal(t, "Plain Text", stats[2].Language)
+
+		assert.Equal(t, "Plain Text", stats[1].Language)
+		assert.Equal(t, 1, stats[1].Count)
+
+		assert.Equal(t, "Rust", stats[2].Language)
+		assert.Equal(t, 1, stats[2].Count)
 	})
 }
 

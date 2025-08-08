@@ -243,7 +243,12 @@ func (z *Indexer) extractLanguageStats(files []FileMatch) []*internal.SearchResu
 		})
 	}
 
-	sort.Slice(stats, func(i, j int) bool { return stats[i].Count > stats[j].Count })
+	sort.Slice(stats, func(i, j int) bool {
+		if stats[i].Count == stats[j].Count {
+			return stats[i].Language < stats[j].Language
+		}
+		return stats[i].Count > stats[j].Count
+	})
 	return stats
 }
 
