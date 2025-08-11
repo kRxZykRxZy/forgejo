@@ -66,9 +66,13 @@ func NewIndexer(webURL, indexURL string) *Indexer {
 // It uses the repository clone URL and repository ID in the request payload.
 func (z *Indexer) Index(ctx context.Context, repo *repo_model.Repository, sha string, changes *internal.RepoChanges) error {
 	cloneURL := fmt.Sprintf("%s%s.git", setting.AppURL, repo.FullName())
-	payload := map[string]any{
-		"CloneURL": cloneURL,
-		"RepoID":   repo.ID,
+
+	payload := struct {
+		CloneURL string `json:"CloneURL"`
+		RepoID   int64  `json:"RepoID"`
+	}{
+		CloneURL: cloneURL,
+		RepoID:   repo.ID,
 	}
 
 	data, _ := json.Marshal(payload)
@@ -86,8 +90,10 @@ func (z *Indexer) Index(ctx context.Context, repo *repo_model.Repository, sha st
 
 // Delete sends a request to the Zoekt indexer to delete all indexed entries related to the given repository ID.
 func (z *Indexer) Delete(ctx context.Context, repoID int64) error {
-	payload := map[string]any{
-		"RepoID": repoID,
+	payload := struct {
+		RepoID int64 `json:"RepoID"`
+	}{
+		RepoID: repoID,
 	}
 
 	data, err := json.Marshal(payload)
