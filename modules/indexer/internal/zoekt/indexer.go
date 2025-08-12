@@ -19,8 +19,7 @@ func NewIndexer(webURL, indexURL string) *Indexer {
 	}
 }
 
-// Init checks the availability of the search service
-func (z *Indexer) Init(ctx context.Context) (bool, error) {
+func (z *Indexer) checkHealth(ctx context.Context) (bool, error) {
 	req, err := http.NewRequestWithContext(ctx, "GET", z.WebURL+"/healthz", nil)
 	if err != nil {
 		return false, err
@@ -32,24 +31,28 @@ func (z *Indexer) Init(ctx context.Context) (bool, error) {
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return false, errors.New("zoekt: search backend not ready")
+		return false, nil
 	}
-	return false, nil // false → индекс еще не существует, но создан при первом запросе
+	return true, nil
+}
+
+// Init checks the availability of the search service
+func (z *Indexer) Init(ctx context.Context) (bool, error) {
+	_, err := z.checkHealth(ctx)
+	if err != nil {
+		return false, err
+	}
+	// false → index doesn't exist yet, will be created on first request
+	return false, nil
 }
 
 // Ping checks, if zoekt is alive
 func (z *Indexer) Ping(ctx context.Context) error {
-	req, err := http.NewRequestWithContext(ctx, "GET", z.WebURL+"/healthz", nil)
+	alive, err := z.checkHealth(ctx)
 	if err != nil {
 		return err
 	}
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
+	if !alive {
 		return errors.New("zoekt: ping failed")
 	}
 	return nil

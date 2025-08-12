@@ -285,7 +285,11 @@ func filterVendoredFileMatches(files []FileMatch) []FileMatch {
 func (z *Indexer) Search(ctx context.Context, opts *internal.SearchOptions) (int64, []*internal.SearchResult, []*internal.SearchResultLanguages, error) {
 	queryStr := opts.Keyword
 	if opts.Language != "" && opts.Language != "Plain Text" {
-		queryStr = fmt.Sprintf("%s lang:%s", opts.Keyword, opts.Language)
+		queryStr = fmt.Sprintf("%s lang:%s", queryStr, opts.Language)
+	}
+
+	if opts.Filename != "" {
+		queryStr = fmt.Sprintf("%s file:%s", queryStr, opts.Filename)
 	}
 
 	reqBody, err := json.Marshal(struct {

@@ -190,12 +190,14 @@ func Init() {
 				log.Fatal("PID: %d Unable to initialize the elasticsearch Repository Indexer connstr: %s Error: %v", os.Getpid(), setting.Indexer.RepoConnStr, err)
 			}
 		case "zoekt":
-			log.Info("PID: %d Initializing Repository Indexer at: %s", os.Getpid(), setting.Indexer.RepoConnStr)
+			log.Info("PID: %d Initializing Zoekt Repository Indexer", os.Getpid())
+			log.Info("Zoekt web server URL: %s", setting.Indexer.RepoWebURL)
+			log.Info("Zoekt index server URL: %s", setting.Indexer.RepoIndexURL)
 			defer func() {
 				if err := recover(); err != nil {
 					log.Error("PANIC whilst initializing repository indexer: %v\nStacktrace: %s", err, log.Stack(2))
 					log.Error("The indexer files are likely corrupted and may need to be deleted")
-					log.Error("You can completely remove the \"%s\" index to make Forgejo recreate the indexes", setting.Indexer.RepoConnStr)
+					log.Error("You can completely remove the \"%s\" index to make Forgejo recreate the indexes", setting.Indexer.RepoIndexURL)
 				}
 			}()
 
@@ -205,7 +207,13 @@ func Init() {
 				cancel()
 				(*globalIndexer.Load()).Close()
 				close(waitChannel)
-				log.Fatal("PID: %d Unable to initialize the zoekt Repository Indexer connstr: %s Error: %v", os.Getpid(), setting.Indexer.RepoConnStr, err)
+				log.Fatal(
+					"PID: %d Unable to initialize the zoekt Repository Indexer (web: %s, index: %s) Error: %v",
+					os.Getpid(),
+					setting.Indexer.RepoWebURL,
+					setting.Indexer.RepoIndexURL,
+					err,
+				)
 			}
 
 		default:

@@ -198,22 +198,27 @@ func searchZoektResult(result *internal.SearchResult) (*Result, error) {
 		}
 	}
 
-	// Determine the line numbers to be shown (with context +/- 1 line)
-	linesToShow := make(map[int]bool)
+	// Collect all line numbers to display
+	var sortedLines []int
 	for _, match := range result.Matches {
 		for i := match.LineNumber - 1; i <= match.LineNumber+1; i++ {
 			if i > 0 {
-				linesToShow[i] = true
+				sortedLines = append(sortedLines, i)
 			}
 		}
 	}
 
-	// Sorting line numbers for easy grouping
-	var sortedLines []int
-	for line := range linesToShow {
-		sortedLines = append(sortedLines, line)
-	}
+	// Sort line numbers in ascending order
 	sort.Ints(sortedLines)
+
+	// Remove duplicate line numbers after sorting
+	uniqueLines := sortedLines[:0]
+	for i, line := range sortedLines {
+		if i == 0 || line != sortedLines[i-1] {
+			uniqueLines = append(uniqueLines, line)
+		}
+	}
+	sortedLines = uniqueLines
 
 	// Group lines into blocks (block break if distance > 2 lines)
 	var blocks [][]int
@@ -325,13 +330,9 @@ func searchZoektResult(result *internal.SearchResult) (*Result, error) {
 			}
 		}
 
-		// Rulers with block line numbers
-		blockLineNums := make([]int, len(block))
-		copy(blockLineNums, block)
-
 		highlightedLines := HighlightSearchResultCode(
 			result.Filename,
-			blockLineNums,
+			block,
 			highlightRanges,
 			blockContent,
 		)
