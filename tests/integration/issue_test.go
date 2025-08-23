@@ -31,6 +31,7 @@ import (
 	api "forgejo.org/modules/structs"
 	"forgejo.org/modules/test"
 	"forgejo.org/modules/translation"
+	repo_service "forgejo.org/services/repository"
 	files_service "forgejo.org/services/repository/files"
 	user_service "forgejo.org/services/user"
 	"forgejo.org/tests"
@@ -1567,4 +1568,67 @@ func TestIssueAndPullRedirect(t *testing.T) {
 
 	req = NewRequest(t, "GET", "/user2/repo1/pulls/9999999")
 	MakeRequest(t, req, http.StatusNotFound)
+}
+
+func TestIssueProjectSidebarMissing(t *testing.T) {
+	const (
+		// repo4 has project unit disabled
+		repoID = 4
+		// user4 has no projects
+		userID = 5
+	)
+
+	defer tests.PrepareTestEnv(t)()
+
+	user := unittest.AssertExistsAndLoadBean(t, &user_model.User{ID: userID})
+	repo := unittest.AssertExistsAndLoadBean(t, &repo_model.Repository{ID: repoID})
+
+	session := loginUser(t, user.Name)
+
+	issueURL := testNewIssue(t, session, user.Name, repo.Name, "Hello", "World")
+
+	t.Run("Sidebar missing", func(t *testing.T) {
+		req := NewRequest(t, "GET", issueURL)
+		resp := session.MakeRequest(t, req, http.StatusOK)
+		htmlDoc := NewHTMLParser(t, resp.Body)
+		projectSidebar := htmlDoc.Find(".select-project").First()
+		assert.Zero(t, projectSidebar.Length())
+	})
+
+	// Enable repository's project unit
+	projectUnit := repo_model.RepoUnit{
+		RepoID: repo.ID,
+		Type:   unit_model.TypeProjects,
+	}
+	err := repo_service.UpdateRepositoryUnits(db.DefaultContext, repo, []repo_model.RepoUnit{projectUnit}, []unit_model.Type{})
+	require.NoError(t, err)
+
+	t.Run("Sidebar showing - repository project unit on", func(t *testing.T) {
+		req := NewRequest(t, "GET", issueURL)
+		resp := session.MakeRequest(t, req, http.StatusOK)
+		htmlDoc := NewHTMLParser(t, resp.Body)
+		projectSidebar := htmlDoc.Find(".select-project").First()
+		assert.NotZero(t, projectSidebar.Length())
+	})
+
+	// Disable repository's project unit + create a new individual project
+	err = repo_service.UpdateRepositoryUnits(db.DefaultContext, repo, nil,
+		[]unit_model.Type{unit_model.TypeProjects})
+	require.NoError(t, err)
+
+	userProject := &project_model.Project{
+		Title:        "user4 project",
+		OwnerID:      user.ID,
+		Type:         project_model.TypeIndividual,
+		TemplateType: project_model.TemplateTypeNone,
+	}
+	require.NoError(t, project_model.NewProject(db.DefaultContext, userProject))
+
+	t.Run("Sidebar showing - owner project available", func(t *testing.T) {
+		req := NewRequest(t, "GET", issueURL)
+		resp := session.MakeRequest(t, req, http.StatusOK)
+		htmlDoc := NewHTMLParser(t, resp.Body)
+		projectSidebar := htmlDoc.Find(".select-project").First()
+		assert.NotZero(t, projectSidebar.Length())
+	})
 }
