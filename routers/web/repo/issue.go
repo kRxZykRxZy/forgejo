@@ -621,6 +621,7 @@ func retrieveProjects(ctx *context.Context, repo *repo_model.Repository) {
 		return
 	}
 
+	ownerHasOpenProjects := len(ownerProjects) > 0
 	ctx.Data["OpenProjects"] = append(repositoryProjects, ownerProjects...)
 
 	repositoryProjects, err = db.Find[project_model.Project](ctx, project_model.SearchOptions{
@@ -644,7 +645,7 @@ func retrieveProjects(ctx *context.Context, repo *repo_model.Repository) {
 		return
 	}
 
-	ctx.Data["OwnerHasProjects"] = len(ownerProjects) > 0 || len(ownerProjects) > 0
+	ctx.Data["OwnerHasProjects"] = ownerHasOpenProjects || len(ownerProjects) > 0
 	ctx.Data["ClosedProjects"] = append(repositoryProjects, ownerProjects...)
 }
 
