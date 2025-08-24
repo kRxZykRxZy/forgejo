@@ -600,7 +600,7 @@ func retrieveProjects(ctx *context.Context, repo *repo_model.Repository) {
 		repoOwnerType = project_model.TypeOrganization
 	}
 	var err error
-	repositoryProject, err := db.Find[project_model.Project](ctx, project_model.SearchOptions{
+	repositoryProjects, err := db.Find[project_model.Project](ctx, project_model.SearchOptions{
 		ListOptions: db.ListOptionsAll,
 		RepoID:      repo.ID,
 		IsClosed:    optional.Some(false),
@@ -622,9 +622,9 @@ func retrieveProjects(ctx *context.Context, repo *repo_model.Repository) {
 	}
 
 	ownerHasOpenProjects := len(ownerProjects) > 0
-	ctx.Data["OpenProjects"] = append(repositoryProject, ownerProjects...)
+	ctx.Data["OpenProjects"] = append(repositoryProjects, ownerProjects...)
 
-	repositoryProject, err = db.Find[project_model.Project](ctx, project_model.SearchOptions{
+	repositoryProjects, err = db.Find[project_model.Project](ctx, project_model.SearchOptions{
 		ListOptions: db.ListOptionsAll,
 		RepoID:      repo.ID,
 		IsClosed:    optional.Some(true),
@@ -646,7 +646,7 @@ func retrieveProjects(ctx *context.Context, repo *repo_model.Repository) {
 	}
 
 	ctx.Data["OwnerHasProjects"] = ownerHasOpenProjects || len(ownerProjects) > 0
-	ctx.Data["ClosedProjects"] = append(repositoryProject, ownerProjects...)
+	ctx.Data["ClosedProjects"] = append(repositoryProjects, ownerProjects...)
 }
 
 // repoReviewerSelection items to bee shown
