@@ -621,7 +621,6 @@ func retrieveProjects(ctx *context.Context, repo *repo_model.Repository) {
 		return
 	}
 
-	ownerHasOpenProjects := len(ownerProjects) > 0
 	ctx.Data["OpenProjects"] = append(repositoryProjects, ownerProjects...)
 
 	repositoryProjects, err = db.Find[project_model.Project](ctx, project_model.SearchOptions{
@@ -645,7 +644,7 @@ func retrieveProjects(ctx *context.Context, repo *repo_model.Repository) {
 		return
 	}
 
-	ctx.Data["OwnerHasProjects"] = ownerHasOpenProjects || len(ownerProjects) > 0
+	ctx.Data["OwnerHasProjects"] = len(ownerProjects) > 0 || len(ownerProjects) > 0
 	ctx.Data["ClosedProjects"] = append(repositoryProjects, ownerProjects...)
 }
 
@@ -1288,7 +1287,7 @@ func NewIssuePost(ctx *context.Context) {
 		}
 		if !ctx.Repo.CanRead(unit.TypeProjects) && !ctx.Org.CanReadUnit(ctx, unit.TypeProjects) {
 			// User must also be able to see the project.
-			ctx.Error(http.StatusBadRequest, "user hasn't permissions to read repositoryProject")
+			ctx.Error(http.StatusBadRequest, "user doesn't have permissions to read repositoryProjects")
 			return
 		}
 		if err := issues_model.IssueAssignOrRemoveProject(ctx, issue, ctx.Doer, projectID, 0); err != nil {
