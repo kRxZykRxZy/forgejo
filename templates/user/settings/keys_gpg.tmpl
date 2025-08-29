@@ -1,7 +1,7 @@
 <h4 class="ui top attached header">
 	{{ctx.Locale.Tr "settings.manage_gpg_keys"}}
 	<div class="ui right">
-		<button class="ui primary tiny show-panel toggle button" data-panel="#add-gpg-key-panel">{{ctx.Locale.Tr "settings.add_key"}}</button>
+		<button id="add-gpg-button" class="ui primary tiny show-panel toggle button" data-panel="#add-gpg-key-panel">{{ctx.Locale.Tr "settings.add_key"}}</button>
 	</div>
 </h4>
 <div class="ui attached segment">
@@ -34,7 +34,7 @@
 			<button class="ui primary button">
 				{{ctx.Locale.Tr "settings.add_key"}}
 			</button>
-			<button class="ui hide-panel button" data-panel="#add-gpg-key-panel">
+			<button id="cancel-gpg-button" class="ui hide-panel button" data-panel="#add-gpg-key-panel">
 				{{ctx.Locale.Tr "cancel"}}
 			</button>
 		</form>
