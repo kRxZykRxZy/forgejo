@@ -4,7 +4,7 @@
 package actions
 
 import (
-	"code.gitea.io/gitea/modules/translation"
+	"forgejo.org/modules/translation"
 
 	runnerv1 "code.gitea.io/actions-proto-go/runner/v1"
 )
@@ -32,6 +32,15 @@ var statusNames = map[Status]string{
 	StatusCancelled: "cancelled",
 	StatusSkipped:   "skipped",
 	StatusBlocked:   "blocked",
+}
+
+var nameToStatus = make(map[string]Status, len(statusNames))
+
+func init() {
+	// Populate name to status lookup map
+	for status, name := range statusNames {
+		nameToStatus[name] = status
+	}
 }
 
 // String returns the string name of the Status
@@ -101,4 +110,9 @@ func (s Status) AsResult() runnerv1.Result {
 		return runnerv1.Result(s)
 	}
 	return runnerv1.Result_RESULT_UNSPECIFIED
+}
+
+func StatusFromString(name string) (Status, bool) {
+	status, exists := nameToStatus[name]
+	return status, exists
 }

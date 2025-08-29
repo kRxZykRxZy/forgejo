@@ -1,10 +1,10 @@
 // Copyright 2019 The Gitea Authors. All rights reserved.
 // SPDX-License-Identifier: MIT
 
-package v1_8 //nolint
+package v1_8
 
 import (
-	"code.gitea.io/gitea/models/migrations/base"
+	"forgejo.org/models/migrations/base"
 
 	"xorm.io/xorm"
 )

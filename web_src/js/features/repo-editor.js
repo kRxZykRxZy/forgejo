@@ -5,10 +5,11 @@ import {hideElem, showElem, createElementFromHTML} from '../utils/dom.js';
 import {initMarkupContent} from '../markup/content.js';
 import {attachRefIssueContextPopup} from './contextpopup.js';
 import {POST} from '../modules/fetch.js';
+import {initTab} from '../modules/tab.ts';
 
 function initEditPreviewTab($form) {
   const $tabMenu = $form.find('.tabular.menu');
-  $tabMenu.find('.item').tab();
+  initTab($tabMenu[0]);
   const $previewTab = $tabMenu.find(
     `.item[data-tab="${$tabMenu.data('preview')}"]`,
   );
@@ -185,7 +186,7 @@ export function initRepoEditor() {
         $('#edit-empty-content-modal')
           .modal({
             onApprove() {
-              $('.edit.form').trigger('submit');
+              document.querySelector('.edit.form').requestSubmit();
             },
           })
           .modal('show');

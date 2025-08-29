@@ -1,7 +1,7 @@
 // Copyright 2024 The Forgejo Authors. All rights reserved.
 // SPDX-License-Identifier: MIT
 
-package forgejo_migrations //nolint:revive
+package forgejo_migrations
 
 import "xorm.io/xorm"
 
@@ -14,5 +14,5 @@ type FollowingRepo struct {
 }
 
 func CreateFollowingRepoTable(x *xorm.Engine) error {
-	return x.Sync(new(FederatedUser))
+	return x.Sync(new(FollowingRepo))
 }

@@ -77,7 +77,7 @@ PROVIDER_CONFIG = tests/{{TEST_TYPE}}/gitea-{{TEST_TYPE}}-mysql/data/sessions
 MODE                 = {{TEST_LOGGER}}
 ROOT_PATH            = {{REPO_TEST_DIR}}mysql-log
 ENABLE_SSH_LOG       = true
-logger.xorm.MODE     = file
+LOGGER_XORM_MODE     = file
 
 [log.test]
 LEVEL                = Info
@@ -116,3 +116,12 @@ ENABLED = true
 
 [ui.notification]
 EVENT_SOURCE_UPDATE_TIME = 1s
+
+[cron.stop_zombie_tasks]
+ENABLED = false
+
+[cron.stop_endless_tasks]
+ENABLED = false
+
+[cron.check_repo_stats]
+ENABLED = false
