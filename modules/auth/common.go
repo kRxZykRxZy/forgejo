@@ -21,8 +21,8 @@ func UnmarshalGroupTeamMapping(raw string) (map[string]map[string][]string, erro
 	return groupTeamMapping, nil
 }
 
-func UnmarshalQuotaGroupMapping(raw string) (map[string]map[string]struct{}, error) {
-	quotaGroupMapping := make(map[string]map[string]struct{})
+func UnmarshalQuotaGroupMapping(raw string) (map[string][]string, error) {
+	quotaGroupMapping := make(map[string][]string)
 	if raw == "" {
 		return quotaGroupMapping, nil
 	}

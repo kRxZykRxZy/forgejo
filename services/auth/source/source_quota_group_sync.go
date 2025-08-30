@@ -1,3 +1,4 @@
+// Copyright 2025 The Forgejo Contributors. All rights reserved.
 // SPDX-License-Identifier: MIT
 
 package source
@@ -11,25 +12,20 @@ import (
 	"forgejo.org/modules/log"
 )
 
-func SyncGroupsToQuotaGroups(ctx context.Context, user *user_model.User, sourceUserGroups container.Set[string], sourceGroupQuotaGroupMapping map[string]map[string]struct{}, performRemoval bool) error {
+func SyncGroupsToQuotaGroups(ctx context.Context, user *user_model.User, sourceUserGroups container.Set[string], sourceGroupQuotaGroupMapping map[string]container.Set[string], performRemoval bool) error {
 	qgroupCache := make(map[string]*quota.Group)
-	return SyncGroupsToQuotaGroupsCached(ctx, user, sourceUserGroups, sourceGroupQuotaGroupMapping, performRemoval, qgroupCache)
-}
-
-func SyncGroupsToQuotaGroupsCached(ctx context.Context, user *user_model.User, sourceUserGroups container.Set[string], sourceGroupQuotaGroupMapping map[string]map[string]struct{}, performRemoval bool, qgroupCache map[string]*quota.Group) error {
 	qgroupsToAdd, qgroupsToRemove := resolveMappedQuotaGroups(sourceUserGroups, sourceGroupQuotaGroupMapping)
 	if performRemoval {
 		if err := syncGroupsToQuotaGroupsCached(ctx, user, qgroupsToRemove, syncRemove, qgroupCache); err != nil {
 			return err
 		}
 	}
-
 	return syncGroupsToQuotaGroupsCached(ctx, user, qgroupsToAdd, syncAdd, qgroupCache)
 }
 
-func resolveMappedQuotaGroups(sourceUserGroups container.Set[string], sourceGroupQuotaGroupMapping map[string]map[string]struct{}) (map[string]struct{}, map[string]struct{}) {
-	qgroupsToAdd := make(map[string]struct{})
-	qgroupsToRemove := make(map[string]struct{})
+func resolveMappedQuotaGroups(sourceUserGroups container.Set[string], sourceGroupQuotaGroupMapping map[string]container.Set[string]) (container.Set[string], container.Set[string]) {
+	qgroupsToAdd := make(container.Set[string])
+	qgroupsToRemove := make(container.Set[string])
 	for group, qgroups := range sourceGroupQuotaGroupMapping {
 		isUserInGroup := sourceUserGroups.Contains(group)
 		if isUserInGroup {
@@ -45,7 +41,7 @@ func resolveMappedQuotaGroups(sourceUserGroups container.Set[string], sourceGrou
 	return qgroupsToAdd, qgroupsToRemove
 }
 
-func syncGroupsToQuotaGroupsCached(ctx context.Context, user *user_model.User, qgroups map[string]struct{}, action syncType, qgroupCache map[string]*quota.Group) error {
+func syncGroupsToQuotaGroupsCached(ctx context.Context, user *user_model.User, qgroups container.Set[string], action syncType, qgroupCache map[string]*quota.Group) error {
 	for qgroupName := range qgroups {
 		var err error
 		qgroup, ok := qgroupCache[qgroupName]
