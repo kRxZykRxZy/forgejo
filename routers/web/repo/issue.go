@@ -1288,7 +1288,7 @@ func NewIssuePost(ctx *context.Context) {
 		}
 		if !ctx.Repo.CanRead(unit.TypeProjects) && !ctx.Org.CanReadUnit(ctx, unit.TypeProjects) {
 			// User must also be able to see the project.
-			ctx.Error(http.StatusBadRequest, "user doesn't have permissions to read repositoryProjects")
+			ctx.Error(http.StatusBadRequest, "user doesn't have permissions to read repository projects")
 			return
 		}
 		if err := issues_model.IssueAssignOrRemoveProject(ctx, issue, ctx.Doer, projectID, 0); err != nil {
