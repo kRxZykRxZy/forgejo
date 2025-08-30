@@ -32,6 +32,7 @@ type Source struct {
 	QuotaGroupMapRemoval  bool
 	RestrictedGroup       string
 	SkipLocalTwoFA        bool `json:",omitempty"`
+	AllowUsernameChange   bool
 
 	// reference to the authSource
 	authSource *auth.Source
