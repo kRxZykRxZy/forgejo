@@ -17,11 +17,10 @@ window.customElements.define(
       }
 
       const lang = getCurrentLocale() || 'en-US';
-      let rawOnLoad = true;// window.location.hash?.startsWith("#L");
 
       const raw = this.children[0];
       raw.dataset.tab = "raw"
-      raw.classList.add("tab")
+      raw.classList.add("tab", "active")
 
       // like in copy-content
       const lineEls = raw.querySelectorAll('.lines-code');
@@ -32,10 +31,13 @@ window.customElements.define(
 
       const toggleBar = document.createElement("div")
       toggleBar.classList.add("switch")
-      const newButton = (txt, id, active) => {
+      const newButton = (txt, id, tooltip, active) => {
         const el = document.createElement("button")
         el.innerText = txt
         el.dataset.tab = id
+        if (tooltip) {
+          el.dataset.tooltipContent = tooltip
+        }
         el.classList.add("item")
         if (active) {
           el.classList.add("active")
@@ -50,17 +52,23 @@ window.customElements.define(
         bibtex.innerText = parsed.format('bibtex', { lang });
         bibtex.dataset.tab = "bibtex"
         bibtex.classList.add("tab")
-        if (!rawOnLoad) {
-          bibtex.classList.add("active")
-        }
+        bibtex.style.paddingLeft = "1rem"
         this.appendChild(bibtex)
-        toggleBar.appendChild(newButton("BibTeX", "bibtex", !rawOnLoad))
+        toggleBar.appendChild(newButton("BibTeX", "bibtex", ""))
       } else {
         originalText = "BibTeX"
-        rawOnLoad = true
       }
 
-      if (inputType == "@else/yaml") {
+      if (inputType != "@else/yaml") {
+        const cff = document.createElement("pre")
+        cff.innerText = parsed.format('cff', { lang });
+        cff.dataset.tab = "cff"
+        cff.classList.add("tab")
+        cff.style.padding = "1rem"
+        cff.style.margin = 0
+        this.appendChild(cff)
+        toggleBar.appendChild(newButton("CFF", "cff", "Citation File Format"))
+      } else {
         originalText = "CFF"
       }
 
@@ -68,17 +76,12 @@ window.customElements.define(
       apa.innerText = parsed.format('bibliography', { lang, template: "apa" });
       apa.dataset.tab = "apa"
       apa.classList.add("tab")
-      if (!rawOnLoad) {
-        apa.classList.add("active")
-      }
+      apa.style.padding = "1rem"
       this.appendChild(apa)
-      toggleBar.appendChild(newButton("APA", "apa", false))
+      toggleBar.appendChild(newButton("APA", "apa", "American Psychological Association Style"))
 
 
-      toggleBar.prepend(newButton(originalText, "raw", rawOnLoad))
-      if (rawOnLoad) {
-        raw.classList.add("active")
-      }
+      toggleBar.prepend(newButton(originalText, "raw", "", true))
       toggleBar.style.marginRight = "1rem"
       const toggleBarParent = document.querySelector(".file-header-left")
       toggleBarParent.prepend(toggleBar)
