@@ -431,7 +431,7 @@ pdf-object {
   justify-content: center;
 }
 
-citation-information .tab:not(.active){
+citation-information .tab:not(.active) {
   display: none;
 }
 
