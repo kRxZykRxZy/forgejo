@@ -3,7 +3,6 @@ import '@citation-js/plugin-bibtex'
 import { Cite, plugins } from '@citation-js/core'
 
 import { getCurrentLocale } from '../utils.js';
-import { showElem, hideElem } from '../utils/dom.js';
 import { initTab } from '../modules/tab.ts';
 
 window.customElements.define(
