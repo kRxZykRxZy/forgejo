@@ -4,19 +4,8 @@ import {getCurrentLocale} from '../utils.js';
 const {pageData} = window.config;
 
 async function initInputCitationValue(inputContent) {
-  const [{Cite, plugins}] = await Promise.all([
-    import(/* webpackChunkName: "citation-js-core" */'@citation-js/core'),
-    import(/* webpackChunkName: "citation-js-formats" */'@citation-js/plugin-software-formats'),
-    import(/* webpackChunkName: "citation-js-bibtex" */'@citation-js/plugin-bibtex'),
-  ]);
-  const {citationFileContent} = pageData;
-  const config = plugins.config.get('@bibtex');
-  config.constants.fieldTypes.doi = ['field', 'literal'];
-  config.constants.fieldTypes.version = ['field', 'literal'];
-  const citationFormatter = new Cite(citationFileContent);
-  const lang = getCurrentLocale() || 'en-US';
-  const bibtexOutput = citationFormatter.format('bibtex', {lang});
-  inputContent.value = bibtexOutput;
+  // todo: link to citation file
+  // todo: add copy button on citation file
 }
 
 export async function initCitationFileCopyContent() {

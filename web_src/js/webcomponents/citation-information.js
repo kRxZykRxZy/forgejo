@@ -44,11 +44,12 @@ window.customElements.define(
         return el
       }
       let originalText = "Original"
+      let originalTooltip = ""
 
       console.log(parsed, inputType)
       if (inputType != "@biblatex/text") {
         const bibtex = document.createElement("pre")
-        bibtex.innerText = parsed.format('bibtex', { lang });
+        bibtex.innerText = parsed.format('bibtex', { lang }).trim();
         bibtex.dataset.tab = "bibtex"
         bibtex.classList.add("tab")
         bibtex.style.paddingLeft = "1rem"
@@ -69,9 +70,10 @@ window.customElements.define(
         toggleBar.appendChild(newButton("CFF", "cff", "Citation File Format"))
       } else {
         originalText = "CFF"
+        originalTooltip = "Citation File Format"
       }
 
-      toggleBar.prepend(newButton(originalText, "raw", "", true))
+      toggleBar.prepend(newButton(originalText, "raw", originalTooltip, true))
       toggleBar.style.marginRight = "1rem"
       const toggleBarParent = document.querySelector(".file-header-left")
       toggleBarParent.prepend(toggleBar)
