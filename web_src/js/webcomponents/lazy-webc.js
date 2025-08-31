@@ -22,6 +22,9 @@ const loadableComponents = {
   'pdf-object': lazyPromise(() => {
     return import(/* webpackChunkName: "pdf-object" */ './pdf-object.js');
   }),
+  'citation-information': lazyPromise(() => {
+    return import(/* webpackChunkName: "citation-information" */ './citation-information.js');
+  }),
 };
 
 /**
