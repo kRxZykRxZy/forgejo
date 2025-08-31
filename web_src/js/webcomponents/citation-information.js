@@ -1,5 +1,6 @@
 import '@citation-js/plugin-software-formats'
 import '@citation-js/plugin-bibtex'
+import '@citation-js/plugin-csl'
 import { Cite, plugins } from '@citation-js/core'
 
 import { getCurrentLocale } from '../utils.js';
@@ -16,7 +17,7 @@ window.customElements.define(
       }
 
       const lang = getCurrentLocale() || 'en-US';
-      let rawOnLoad = window.location.hash?.startsWith("#L");
+      let rawOnLoad = true;// window.location.hash?.startsWith("#L");
 
       const raw = this.children[0];
       raw.dataset.tab = "raw"
@@ -55,18 +56,30 @@ window.customElements.define(
         this.appendChild(bibtex)
         toggleBar.appendChild(newButton("BibTeX", "bibtex", !rawOnLoad))
       } else {
-        originalText = "BibTeX (Original)"
+        originalText = "BibTeX"
         rawOnLoad = true
       }
 
       if (inputType == "@else/yaml") {
-        originalText = "CFF (Original)"
+        originalText = "CFF"
       }
 
-      toggleBar.appendChild(newButton(originalText, "raw", rawOnLoad))
+      const apa = document.createElement("p")
+      apa.innerText = parsed.format('bibliography', { lang, template: "apa" });
+      apa.dataset.tab = "apa"
+      apa.classList.add("tab")
+      if (!rawOnLoad) {
+        apa.classList.add("active")
+      }
+      this.appendChild(apa)
+      toggleBar.appendChild(newButton("APA", "apa", false))
+
+
+      toggleBar.prepend(newButton(originalText, "raw", rawOnLoad))
       if (rawOnLoad) {
         raw.classList.add("active")
       }
+      toggleBar.style.marginRight = "1rem"
       const toggleBarParent = document.querySelector(".file-header-left")
       toggleBarParent.prepend(toggleBar)
       initTab(toggleBarParent)
