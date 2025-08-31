@@ -433,7 +433,6 @@ pdf-object {
 
 citation-information .tab:not(.active){
   display: none;
-  /* color: red; */
 }
 
 .repository.file.list .non-diff-file-content .plain-text {
