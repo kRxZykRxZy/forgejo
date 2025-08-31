@@ -25,7 +25,7 @@ window.customElements.define(
       const code = Array.from(lineEls, (el) => el.textContent).join('');
 
       const inputType = plugins.input.type(code);
-      const parsed = new Cite(code, { forceType: inputType }); // todo: catch errors
+      const parsed = new Cite(code, { forceType: inputType }); // TODO: catch parse error and show a friendlier error message
 
       const toggleBar = document.createElement("div")
       toggleBar.classList.add("switch")
@@ -45,7 +45,6 @@ window.customElements.define(
       let originalText = "Original"
       let originalTooltip = ""
 
-      console.log(parsed, inputType)
       if (inputType != "@biblatex/text") {
         const bibtex = document.createElement("pre")
         bibtex.innerText = parsed.format('bibtex', { lang }).trim();
