@@ -1,6 +1,5 @@
 import '@citation-js/plugin-software-formats'
 import '@citation-js/plugin-bibtex'
-import '@citation-js/plugin-csl'
 import { Cite, plugins } from '@citation-js/core'
 
 import { getCurrentLocale } from '../utils.js';
@@ -71,15 +70,6 @@ window.customElements.define(
       } else {
         originalText = "CFF"
       }
-
-      const apa = document.createElement("p")
-      apa.innerText = parsed.format('bibliography', { lang, template: "apa" });
-      apa.dataset.tab = "apa"
-      apa.classList.add("tab")
-      apa.style.padding = "1rem"
-      this.appendChild(apa)
-      toggleBar.appendChild(newButton("APA", "apa", "American Psychological Association Style"))
-
 
       toggleBar.prepend(newButton(originalText, "raw", "", true))
       toggleBar.style.marginRight = "1rem"
