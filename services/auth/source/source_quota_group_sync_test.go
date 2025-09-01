@@ -96,11 +96,11 @@ func TestSyncGroupsToQuotaGroupsCached(t *testing.T) {
 			for _, groupName := range tt.setupGroups {
 				group := &quota_model.Group{Name: groupName}
 				_, err := db.GetEngine(ctx).Insert(group)
-				assert.NoError(t, err, "Failed to setup test group")
+				require.NoError(t, err, "Failed to setup test group")
 
 				if isMember, exists := tt.setupMembers[groupName]; exists && isMember {
 					err = group.AddUserByID(ctx, user.ID)
-					assert.NoError(t, err, "Failed to setup initial membership")
+					require.NoError(t, err, "Failed to setup initial membership")
 				}
 			}
 
@@ -111,16 +111,16 @@ func TestSyncGroupsToQuotaGroupsCached(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 
 			for _, groupName := range tt.expectedAdds {
 				group := qgroupCache[groupName]
 				if group == nil {
 					group, err = quota_model.GetGroupByName(ctx, groupName)
-					assert.NoError(t, err)
+					require.NoError(t, err)
 				}
 				isMember, err := group.IsUserInGroup(ctx, user.ID)
-				assert.NoError(t, err)
+				require.NoError(t, err)
 				assert.True(t, isMember, "User should be added to group %s", groupName)
 			}
 
@@ -128,10 +128,10 @@ func TestSyncGroupsToQuotaGroupsCached(t *testing.T) {
 				group := qgroupCache[groupName]
 				if group == nil {
 					group, err = quota_model.GetGroupByName(ctx, groupName)
-					assert.NoError(t, err)
+					require.NoError(t, err)
 				}
 				isMember, err := group.IsUserInGroup(ctx, user.ID)
-				assert.NoError(t, err)
+				require.NoError(t, err)
 				assert.False(t, isMember, "User should be removed from group %s", groupName)
 			}
 
