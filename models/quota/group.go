@@ -262,9 +262,6 @@ func GetGroupByName(ctx context.Context, name string) (*Group, error) {
 		}
 		return &group, nil
 	}
-	if err == nil {
-		return nil, ErrGroupNotFound{Name: name}
-	}
 	return nil, err
 }
 
