@@ -772,13 +772,13 @@ func TestUpdateOauth(t *testing.T) {
 			args: []string{
 				"oauth-test",
 				"--id", "1",
-				"--quota-group-map", `{"oauth_group_1": {"quota_group_1": {}}, "oauth_group_2": {"quota_group_2": {}}}`,
+				"--quota-group-map", `{"oauth_group_1": ["quota_group_1"], "oauth_group_2": ["quota_group_2"]}`,
 			},
 			authSource: &auth.Source{
 				Type: auth.OAuth2,
 				Cfg: &oauth2.Source{
 					CustomURLMapping: &oauth2.CustomURLMapping{},
-					QuotaGroupMap:    `{"oauth_group_1": {"quota_group_1": {}}, "oauth_group_2": {"quota_group_2": {}}}`,
+					QuotaGroupMap:    `{"oauth_group_1": ["quota_group_1"], "oauth_group_2": ["quota_group_2"]}`,
 				},
 			},
 		},
@@ -825,7 +825,7 @@ func TestUpdateOauth(t *testing.T) {
 				"oauth-test",
 				"--id", "1",
 				"--quota-group-claim-name", "quota_groups",
-				"--quota-group-map", `{"developers": {"dev_quota": {}}, "admins": {"admin_quota": {}}}`,
+				"--quota-group-map", `{"developers": ["dev_quota"], "admins": ["admin_quota"]}`,
 				"--quota-group-map-removal",
 			},
 			authSource: &auth.Source{
