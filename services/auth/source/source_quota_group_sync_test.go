@@ -136,12 +136,12 @@ func TestSyncGroupsToQuotaGroupsCached(t *testing.T) {
 			}
 
 			for _, groupName := range tt.setupGroups {
-				_, _ = db.GetEngine(ctx).Delete(&quota_model.GroupMapping{
+				unittest.AssertSuccessfulDelete(t, &quota_model.GroupMapping{
 					Kind:      quota_model.KindUser,
 					MappedID:  user.ID,
 					GroupName: groupName,
 				})
-				_, _ = db.GetEngine(ctx).Delete(&quota_model.Group{Name: groupName})
+				unittest.AssertSuccessfulDelete(t, &quota_model.Group{Name: groupName})
 			}
 		})
 	}

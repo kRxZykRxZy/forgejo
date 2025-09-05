@@ -37,9 +37,7 @@ func UnmarshalQuotaGroupMapping(raw string) (map[string]container.Set[string], e
 
 	for key, values := range rawMapping {
 		set := make(container.Set[string])
-		for _, value := range values {
-			set.Add(value)
-		}
+		set.AddMultiple(values...)
 		quotaGroupMapping[key] = set
 	}
 
