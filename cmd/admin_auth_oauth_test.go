@@ -833,7 +833,7 @@ func TestUpdateOauth(t *testing.T) {
 				Cfg: &oauth2.Source{
 					CustomURLMapping:     &oauth2.CustomURLMapping{},
 					QuotaGroupClaimName:  "quota_groups",
-					QuotaGroupMap:        `{"developers": {"dev_quota": {}}, "admins": {"admin_quota": {}}}`,
+					QuotaGroupMap:        `{"developers": ["dev_quota"], "admins": ["admin_quota"]}`,
 					QuotaGroupMapRemoval: true,
 				},
 			},
