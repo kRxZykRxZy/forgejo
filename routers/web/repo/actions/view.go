@@ -26,6 +26,7 @@ import (
 	"forgejo.org/modules/actions"
 	"forgejo.org/modules/base"
 	"forgejo.org/modules/git"
+	"forgejo.org/modules/json"
 	"forgejo.org/modules/log"
 	"forgejo.org/modules/setting"
 	"forgejo.org/modules/storage"
@@ -40,10 +41,31 @@ import (
 	"xorm.io/builder"
 )
 
+func RedirectToLatestAttempt(ctx *context_module.Context) {
+	runIndex := ctx.ParamsInt64("run")
+	jobIndex := ctx.ParamsInt64("job")
+
+	job, _ := getRunJobs(ctx, runIndex, jobIndex)
+	if ctx.Written() {
+		return
+	}
+
+	jobURL, err := job.HTMLURL(ctx)
+	if err != nil {
+		ctx.Error(http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	ctx.Redirect(jobURL, http.StatusTemporaryRedirect)
+}
+
 func View(ctx *context_module.Context) {
 	ctx.Data["PageIsActions"] = true
 	runIndex := ctx.ParamsInt64("run")
 	jobIndex := ctx.ParamsInt64("job")
+	// note: this is `attemptNumber` not `attemptIndex` since this value has to matches the ActionTask's Attempt field
+	// which uses 1-based numbering... would be confusing as "Index" if it later can't be used to index an slice/array.
+	attemptNumber := ctx.ParamsInt64("attempt")
 
 	job, _ := getRunJobs(ctx, runIndex, jobIndex)
 	if ctx.Written() {
@@ -56,8 +78,31 @@ func View(ctx *context_module.Context) {
 	ctx.Data["RunID"] = job.Run.ID
 	ctx.Data["JobIndex"] = jobIndex
 	ctx.Data["ActionsURL"] = ctx.Repo.RepoLink + "/actions"
+	ctx.Data["AttemptNumber"] = attemptNumber
 	ctx.Data["WorkflowName"] = workflowName
 	ctx.Data["WorkflowURL"] = ctx.Repo.RepoLink + "/actions?workflow=" + workflowName
+
+	viewResponse := getViewResponse(ctx, &ViewRequest{}, runIndex, jobIndex, attemptNumber)
+	if ctx.Written() {
+		return
+	}
+	artifactsViewResponse := getArtifactsViewResponse(ctx, runIndex)
+	if ctx.Written() {
+		return
+	}
+
+	var buf1, buf2 strings.Builder
+	if err := json.NewEncoder(&buf1).Encode(viewResponse); err != nil {
+		ctx.ServerError("EncodingError", err)
+		return
+	}
+	ctx.Data["InitialData"] = buf1.String()
+
+	if err := json.NewEncoder(&buf2).Encode(artifactsViewResponse); err != nil {
+		ctx.ServerError("EncodingError", err)
+		return
+	}
+	ctx.Data["InitialArtifactsData"] = buf2.String()
 
 	ctx.HTML(http.StatusOK, tplViewActions)
 }
@@ -112,29 +157,38 @@ type ViewRequest struct {
 }
 
 type ViewResponse struct {
-	State struct {
-		Run struct {
-			Link              string        `json:"link"`
-			Title             string        `json:"title"`
-			TitleHTML         template.HTML `json:"titleHTML"`
-			Status            string        `json:"status"`
-			CanCancel         bool          `json:"canCancel"`
-			CanApprove        bool          `json:"canApprove"` // the run needs an approval and the doer has permission to approve
-			CanRerun          bool          `json:"canRerun"`
-			CanDeleteArtifact bool          `json:"canDeleteArtifact"`
-			Done              bool          `json:"done"`
-			Jobs              []*ViewJob    `json:"jobs"`
-			Commit            ViewCommit    `json:"commit"`
-		} `json:"run"`
-		CurrentJob struct {
-			Title  string         `json:"title"`
-			Detail string         `json:"detail"`
-			Steps  []*ViewJobStep `json:"steps"`
-		} `json:"currentJob"`
-	} `json:"state"`
-	Logs struct {
-		StepsLog []*ViewStepLog `json:"stepsLog"`
-	} `json:"logs"`
+	State ViewState `json:"state"`
+	Logs  ViewLogs  `json:"logs"`
+}
+
+type ViewState struct {
+	Run        ViewRunInfo    `json:"run"`
+	CurrentJob ViewCurrentJob `json:"currentJob"`
+}
+
+type ViewRunInfo struct {
+	Link              string        `json:"link"`
+	Title             string        `json:"title"`
+	TitleHTML         template.HTML `json:"titleHTML"`
+	Status            string        `json:"status"`
+	CanCancel         bool          `json:"canCancel"`
+	CanApprove        bool          `json:"canApprove"` // the run needs an approval and the doer has permission to approve
+	CanRerun          bool          `json:"canRerun"`
+	CanDeleteArtifact bool          `json:"canDeleteArtifact"`
+	Done              bool          `json:"done"`
+	Jobs              []*ViewJob    `json:"jobs"`
+	Commit            ViewCommit    `json:"commit"`
+}
+
+type ViewCurrentJob struct {
+	Title       string         `json:"title"`
+	Detail      string         `json:"detail"`
+	Steps       []*ViewJobStep `json:"steps"`
+	AllAttempts []*TaskAttempt `json:"allAttempts"`
+}
+
+type ViewLogs struct {
+	StepsLog []*ViewStepLog `json:"stepsLog"`
 }
 
 type ViewJob struct {
@@ -185,19 +239,37 @@ type ViewStepLogLine struct {
 	Timestamp float64 `json:"timestamp"`
 }
 
+type TaskAttempt struct {
+	Number  int64         `json:"number"`
+	Started template.HTML `json:"time_since_started_html"`
+	Status  string        `json:"status"`
+}
+
 func ViewPost(ctx *context_module.Context) {
 	req := web.GetForm(ctx).(*ViewRequest)
 	runIndex := ctx.ParamsInt64("run")
 	jobIndex := ctx.ParamsInt64("job")
+	// note: this is `attemptNumber` not `attemptIndex` since this value has to matches the ActionTask's Attempt field
+	// which uses 1-based numbering... would be confusing as "Index" if it later can't be used to index an slice/array.
+	attemptNumber := ctx.ParamsInt64("attempt")
 
-	current, jobs := getRunJobs(ctx, runIndex, jobIndex)
+	resp := getViewResponse(ctx, req, runIndex, jobIndex, attemptNumber)
 	if ctx.Written() {
 		return
+	}
+
+	ctx.JSON(http.StatusOK, resp)
+}
+
+func getViewResponse(ctx *context_module.Context, req *ViewRequest, runIndex, jobIndex, attemptNumber int64) *ViewResponse {
+	current, jobs := getRunJobs(ctx, runIndex, jobIndex)
+	if ctx.Written() {
+		return nil
 	}
 	run := current.Run
 	if err := run.LoadAttributes(ctx); err != nil {
 		ctx.Error(http.StatusInternalServerError, err.Error())
-		return
+		return nil
 	}
 
 	resp := &ViewResponse{}
@@ -211,10 +283,20 @@ func ViewPost(ctx *context_module.Context) {
 	resp.State.Run.CanApprove = run.NeedApproval && ctx.Repo.CanWrite(unit.TypeActions)
 	resp.State.Run.CanRerun = run.Status.IsDone() && ctx.Repo.CanWrite(unit.TypeActions)
 	resp.State.Run.CanDeleteArtifact = run.Status.IsDone() && ctx.Repo.CanWrite(unit.TypeActions)
-	resp.State.Run.Done = run.Status.IsDone()
 	resp.State.Run.Jobs = make([]*ViewJob, 0, len(jobs)) // marshal to '[]' instead of 'null' in json
 	resp.State.Run.Status = run.Status.String()
+
+	// It's possible for the run to be marked with a finalized status (eg. failure) because of a  single job within the
+	// run; eg. one job fails, the run fails. But other jobs can still be running. The frontend RepoActionView uses the
+	// `done` flag to indicate whether to stop querying the run's status -- so even though the run has reached a final
+	// state, it may not be time to stop polling for updates.
+	done := run.Status.IsDone()
+
 	for _, v := range jobs {
+		if !v.Status.IsDone() {
+			// Ah, another job is still running. Keep the frontend polling enabled then.
+			done = false
+		}
 		resp.State.Run.Jobs = append(resp.State.Run.Jobs, &ViewJob{
 			ID:       v.ID,
 			Name:     v.Name,
@@ -223,6 +305,7 @@ func ViewPost(ctx *context_module.Context) {
 			Duration: v.Duration().String(),
 		})
 	}
+	resp.State.Run.Done = done
 
 	pusher := ViewUser{
 		DisplayName: run.TriggerUser.GetDisplayName(),
@@ -255,15 +338,15 @@ func ViewPost(ctx *context_module.Context) {
 	var task *actions_model.ActionTask
 	if current.TaskID > 0 {
 		var err error
-		task, err = actions_model.GetTaskByID(ctx, current.TaskID)
+		task, err = actions_model.GetTaskByJobAttempt(ctx, current.ID, attemptNumber)
 		if err != nil {
 			ctx.Error(http.StatusInternalServerError, err.Error())
-			return
+			return nil
 		}
 		task.Job = current
 		if err := task.LoadAttributes(ctx); err != nil {
 			ctx.Error(http.StatusInternalServerError, err.Error())
-			return
+			return nil
 		}
 	}
 
@@ -275,8 +358,22 @@ func ViewPost(ctx *context_module.Context) {
 	resp.State.CurrentJob.Steps = make([]*ViewJobStep, 0) // marshal to '[]' instead of 'null' in json
 	resp.Logs.StepsLog = make([]*ViewStepLog, 0)          // marshal to '[]' instead of 'null' in json
 	if task != nil {
-		steps := actions.FullSteps(task)
+		taskAttempts, err := task.GetAllAttempts(ctx)
+		if err != nil {
+			ctx.Error(http.StatusInternalServerError, err.Error())
+			return nil
+		}
+		allAttempts := make([]*TaskAttempt, len(taskAttempts))
+		for i, actionTask := range taskAttempts {
+			allAttempts[i] = &TaskAttempt{
+				Number:  actionTask.Attempt,
+				Started: templates.TimeSince(actionTask.Started),
+				Status:  actionTask.Status.String(),
+			}
+		}
+		resp.State.CurrentJob.AllAttempts = allAttempts
 
+		steps := actions.FullSteps(task)
 		for _, v := range steps {
 			resp.State.CurrentJob.Steps = append(resp.State.CurrentJob.Steps, &ViewJobStep{
 				Summary:  v.Name,
@@ -331,7 +428,7 @@ func ViewPost(ctx *context_module.Context) {
 				logRows, err := actions.ReadLogs(ctx, task.LogInStorage, task.LogFilename, offset, length)
 				if err != nil {
 					ctx.Error(http.StatusInternalServerError, err.Error())
-					return
+					return nil
 				}
 
 				for i, row := range logRows {
@@ -352,7 +449,7 @@ func ViewPost(ctx *context_module.Context) {
 		}
 	}
 
-	ctx.JSON(http.StatusOK, resp)
+	return resp
 }
 
 // Rerun will rerun jobs in the given run
@@ -620,19 +717,27 @@ type ArtifactsViewItem struct {
 
 func ArtifactsView(ctx *context_module.Context) {
 	runIndex := ctx.ParamsInt64("run")
+	artifactsResponse := getArtifactsViewResponse(ctx, runIndex)
+	if ctx.Written() {
+		return
+	}
+	ctx.JSON(http.StatusOK, artifactsResponse)
+}
+
+func getArtifactsViewResponse(ctx *context_module.Context, runIndex int64) *ArtifactsViewResponse {
 	run, err := actions_model.GetRunByIndex(ctx, ctx.Repo.Repository.ID, runIndex)
 	if err != nil {
 		if errors.Is(err, util.ErrNotExist) {
 			ctx.Error(http.StatusNotFound, err.Error())
-			return
+			return nil
 		}
 		ctx.Error(http.StatusInternalServerError, err.Error())
-		return
+		return nil
 	}
 	artifacts, err := actions_model.ListUploadedArtifactsMeta(ctx, run.ID)
 	if err != nil {
 		ctx.Error(http.StatusInternalServerError, err.Error())
-		return
+		return nil
 	}
 	artifactsResponse := ArtifactsViewResponse{
 		Artifacts: make([]*ArtifactsViewItem, 0, len(artifacts)),
@@ -648,7 +753,7 @@ func ArtifactsView(ctx *context_module.Context) {
 			Status: status,
 		})
 	}
-	ctx.JSON(http.StatusOK, artifactsResponse)
+	return &artifactsResponse
 }
 
 func ArtifactsDeleteView(ctx *context_module.Context) {
