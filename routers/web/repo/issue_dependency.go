@@ -27,7 +27,17 @@ func AddDependency(ctx *context.Context) {
 		return
 	}
 
-	depID := ctx.FormInt64("newDependency")
+	// changes here are pseudocode, e.g. I didn't verify if this method exists
+	searchText := ctx.FormString("rawSearch")
+
+	// getCrossReferences probably needs minor updates to work properly outside of comments
+	references := issue.getCrossReferences(ctx, /* TODO: add crossReferenceContext type for deps*/, searchText, "")
+	var depID
+	if (references.length > 0) {
+		depID = references[0].Issue.ID
+	} else {
+		depID = ctx.FormInt64("newDependency")
+	}
 
 	if err = issue.LoadRepo(ctx); err != nil {
 		ctx.ServerError("LoadRepo", err)
